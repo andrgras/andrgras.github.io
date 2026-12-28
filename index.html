@@ -4,12 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iron Perimeter</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0b0e13;
+            color: #e8e8e8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 40%,
+                    rgba(190, 45, 35, 0.16),
+                    transparent 55%);
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            text-align: center;
+            padding: 50px 30px;
+            max-width: 700px;
+            width: 90%;
+        }
+
+        .label {
+            color: #d34b3f;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(42px, 8vw, 76px);
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(211, 75, 63, 0.25);
+        }
+
+        .subtitle {
+            color: #9299a5;
+            font-size: 17px;
+            margin-top: 20px;
+            line-height: 1.7;
+        }
+
+        .divider {
+            width: 70px;
+            height: 3px;
+            background: #d34b3f;
+            margin: 35px auto;
+            box-shadow: 0 0 15px rgba(211, 75, 63, 0.6);
+        }
+
+        .play-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 18px 55px;
+            background: #c83d32;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border: 1px solid #e45b4e;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 25px rgba(200, 61, 50, 0.25);
+        }
+
+        .play-button:hover {
+            background: #ed493b;
+            box-shadow: 0 0 35px rgba(237, 73, 59, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .footer {
+            margin-top: 65px;
+            color: #555d68;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 480px) {
+            .play-button {
+                padding: 16px 35px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Welcome!</h1>
-    <p>Game is available here:</p>
-    <p>
-        <a href="iron-perimeter">Iron Perimeter – Play Game</a>
-    </p>
+    <main class="container">
+
+        <div class="label">Tactical Strategy Game</div>
+
+        <h1>Iron<br>Perimeter</h1>
+
+        <p class="subtitle">
+            Build your defenses.<br>
+            Hold your ground. Survive the perimeter.
+        </p>
+
+        <div class="divider"></div>
+
+        <a class="play-button" href="iron-perimeter">
+            ▶ &nbsp; Play Game
+        </a>
+
+        <div class="footer">
+            IRON PERIMETER &nbsp; • &nbsp; COMMAND YOUR DEFENSES
+        </div>
+
+    </main>
 </body>
 </html>
