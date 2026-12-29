@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f13">
+<title>Iron Perimeter</title>
+<meta name="description" content="A modern tower defence game: 13 towers, 6 sectors, 50 waves.">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="preload" as="script" href="js/engine.js?v=5">
+<link rel="preload" as="script" href="js/models.js?v=5">
+<link rel="preload" as="script" href="js/world.js?v=5">
+<link rel="preload" as="script" href="js/audio.js?v=5">
+<link rel="preload" as="script" href="js/game.js?v=5">
+<link rel="preload" as="script" href="js/ui.js?v=5">
+</head>
+<body class="boot">
+<div id="boot" role="status"><b>Iron Perimeter</b><span>Loading…</span></div>
+<canvas id="gl"></canvas><canvas id="ov"></canvas><div id="hurt"></div>
+<div id="top">
+ <div class="pn" id="stats"><div><b id="sHp">20</b><span>Base</span></div><div><b id="sCr">0</b><span>Credits</span></div><div><b id="sKl">0</b><span>Kills</span></div></div>
+ <div class="pn" id="wave"><b id="wt">Wave 1</b><div id="wsub"></div><div id="wnext"></div><button id="call">Call wave now</button><div id="wbar"></div></div>
+ <div class="pn" id="ctl">
+  <button id="bAI" title="AI commander (C)">AI</button>
+  <button id="bP" title="Pause (P)" aria-label="Pause"></button>
+  <button id="bS" title="Game speed (F)">1×</button>
+  <button id="bM" title="Sound (M)" aria-label="Sound"></button>
+  <button id="bQ" title="How to play and shortcuts (H)" aria-label="How to play">?</button>
+  <button id="bH" title="Main menu (Esc)" aria-label="Main menu"><svg viewBox="0 0 20 20"><path d="M2 4h16v2.4H2zM2 8.8h16v2.4H2zM2 13.6h16V16H2z"/></svg></button>
+ </div>
+</div>
+<div id="ban"><b></b><span></span></div>
+<canvas id="mini" width="300" height="300" hidden aria-label="Minimap"></canvas>
+<div class="pn" id="sel" hidden></div>
+<div id="bot"><div class="pn" id="hint" hidden></div><div class="pn" id="dock"></div></div>
+<div id="title"><div class="in">
+ <h1>Iron Perimeter</h1>
+ <p>Armour, drones and gunships are coming up the road. Build your defences and hold the base for 50 waves.</p>
+ <button id="tPl" title="Switch player"></button>
+ <span class="lab">Sector</span><div class="seg" id="tMap"></div><div id="mnote"></div>
+ <span class="lab">Difficulty</span><div class="seg" id="tDif"></div>
+ <span class="lab">Graphics</span><div class="seg" id="tGfx"></div>
+ <div class="go"><button class="btn pri" id="go">Take command</button><button class="btn" id="watch">Watch the AI</button></div>
+ <button class="btn" id="cont" hidden></button><div class="two"><button class="btn" id="tShop">Tech shop</button><button class="btn" id="tHelp">How to play</button></div><div id="best"></div>
+</div></div>
+<div id="end" hidden><div class="pn"><h2 id="eT"></h2><p id="eP"></p><div id="rep"></div><button class="btn pri" id="eA"></button><button class="btn" id="eS"></button><button class="btn" id="eB">Main menu</button></div></div>
+<div id="medal" role="status"></div><div id="fps" hidden></div>
+<div id="players" hidden><div class="pn" role="dialog" aria-label="Players"><div class="hh"><h2>Who’s playing?</h2><button class="btn" id="plx">Close</button></div><p>Each player has their own tech points, research, achievements, best results and saved game. All of it stays in this browser.</p><div id="plList"></div><form id="plForm"><input id="plName" maxlength="20" placeholder="New player’s name" aria-label="New player’s name" autocomplete="off"><button class="btn pri" id="plNew">Add player</button></form></div></div>
+<div id="shop" hidden><div class="pn" role="dialog" aria-label="Tech shop"><div class="hh"><div><h2>Tech shop</h2><p>Permanent upgrades for every game. You have <b id="tpN">0</b> tech points. Earn them by clearing waves yourself; harder settings pay more.</p></div><div class="hb"><button class="btn" id="rst">Refund all</button><button class="btn" id="sx">Close</button></div></div><div id="shopIn"></div></div></div>
+<div id="help" hidden><div class="pn" role="dialog" aria-label="How to play"><div class="hh"><h2>How to play</h2><button class="btn" id="hx">Close (H)</button></div><div class="cols"><section><h3>Shortcuts</h3><dl><dt>1 – 9, 0, −, =, Z</dt><dd>Pick a tower</dd><dt>Space</dt><dd>Call the next wave early, even mid-fight, for bonus credits</dd><dt>B</dt><dd>Open base upgrades</dd><dt>U</dt><dd>Upgrade the selected or hovered tower</dd><dt>X</dt><dd>Sell the selected tower</dd><dt>T</dt><dd>Change targeting: first, strongest, closest</dd><dt>Q</dt><dd>Airstrike, then click a target</dd><dt>E</dt><dd>EMP blast: stuns every enemy</dd><dt>R</dt><dd>Overdrive: towers fire twice as fast</dd><dt>P</dt><dd>Pause</dd><dt>F</dt><dd>Game speed, 1× to 4×</dd><dt>C</dt><dd>AI commander on or off</dd><dt>M</dt><dd>Sound on or off</dd><dt>V</dt><dd>Graphics quality</dd><dt>G</dt><dd>Show frames per second</dd><dt>H</dt><dd>Show or hide this page</dd><dt>Esc</dt><dd>Cancel, or go to the main menu</dd><dt>W A S D</dt><dd>Move the view (or drag)</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Right-drag</dt><dd>Rotate</dd></dl></section><section><h3>Basics</h3><ul><li>Build on the round pads beside the road. Units that reach the base cost it health.</li><li>Click a tower to upgrade it. The hexagon shows its level. At level 6 you pick a specialisation, and level 8 adds the other one.</li><li>Click the base to upgrade walls, gate guns, income, abilities and tower prices.</li><li>A green arrow means you can afford an upgrade.</li><li>A tower sold before the next wave starts gives a full refund if you just built it.</li><li>From wave 15 a second road opens in most sectors. Look for the closed gate.</li><li>Clearing waves earns tech points for permanent upgrades in the menu’s tech shop.</li><li>The game saves after every wave.</li></ul><h3>What beats what</h3><ul><li><b>Armour:</b> railgun, laser, arc emitter, mines</li><li><b>Aircraft:</b> SAM battery, autocannon, laser</li><li><b>Crowds:</b> howitzer, flame turret, rocket pod</li><li><b>Fast units:</b> arc emitter or cryo tower to slow them</li><li><b>Jammers:</b> a radar post protects nearby towers</li></ul></section></div></div></div>
+<script src="js/engine.js?v=5"></script>
+<script src="js/models.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
+<script src="js/audio.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+</body>
+</html>

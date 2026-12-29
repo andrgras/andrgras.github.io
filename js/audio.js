@@ -1,0 +1,22 @@
+'use strict';
+/* ───────────── sound: everything is synthesised ───────────── */
+const AU=(()=>{let c,out,mus,nb,on=true,last={},step=0,nextT=0;
+ const init=()=>{if(c){if(c.state==='suspended')c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();const k=c.createDynamicsCompressor();k.threshold.value=-16;k.ratio.value=6;out=c.createGain();out.gain.value=on?.7:0;out.connect(k).connect(c.destination);mus=c.createGain();mus.gain.value=.3;mus.connect(out);
+  nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=c.currentTime+.1};
+ const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ const noise=(t,d,f0,f1,v,type='lowpass',q=.8,to)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,.004,v,d);s.connect(f).connect(g).connect(to||out);s.start(t,Math.random()*1.5);s.stop(t+d+.05)};
+ const tone=(t,d,f0,f1,v,type='sine',to,a=.004)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,a,v,d);o.connect(g).connect(to||out);o.start(t);o.stop(t+d+a+.05)};
+ const S={gun:t=>{noise(t,.07,2600,500,.13,'bandpass',.7);tone(t,.05,190,70,.12,'square')},art:t=>{noise(t,.45,900,90,.5);tone(t,.4,120,36,.6)},boom:t=>{noise(t,.8,1100,60,.55);tone(t,.55,95,28,.6)},pop:t=>{noise(t,.22,1800,200,.25)},big:t=>{noise(t,2,900,40,.9);tone(t,1.4,80,22,.9)},
+  sam:t=>noise(t,.7,600,2600,.2,'bandpass',1.4),arc:t=>{noise(t,.18,5200,1800,.15,'bandpass',4);tone(t,.16,900,120,.06,'sawtooth')},rail:t=>{tone(t,.35,1900,70,.2,'sawtooth');noise(t,.4,6000,300,.3);tone(t,.3,140,40,.4)},dro:t=>noise(t,.05,3400,1400,.06,'bandpass',1),
+  flm:t=>noise(t,.22,700,350,.13,'bandpass',.6),las:t=>{tone(t,.13,620,600,.035,'sawtooth');tone(t,.13,1240,1210,.02,'square')},
+  cry:t=>{noise(t,.35,5200,1500,.13,'bandpass',1.6);tone(t,.3,1500,700,.04,'triangle')},silo:t=>{noise(t,1.8,260,1300,.5,'bandpass',.6);tone(t,1.2,60,110,.2)},medal:t=>{[0,.1,.2,.32].forEach((d,i)=>tone(t+d,.3,[523,659,784,1047][i],[523,659,784,1047][i],.1,'triangle'))},
+  pop0:t=>tone(t,.07,240,130,.05,'triangle'),
+  jet:t=>{noise(t,2.6,300,1500,.55,'bandpass',.6);tone(t,2.4,210,90,.06,'sawtooth')},emp:t=>{tone(t,1.2,60,900,.3,'sawtooth');noise(t+.2,1.1,7000,200,.3,'bandpass',2)},build:t=>{tone(t,.08,320,480,.14,'triangle');noise(t+.05,.18,900,200,.25)},up:t=>{[0,.08,.16].forEach((d,i)=>tone(t+d,.16,[392,523,784][i],[392,523,784][i],.11,'triangle'))},sell:t=>{tone(t,.14,520,260,.12,'triangle')},
+  ui:t=>tone(t,.04,880,760,.07,'triangle'),no:t=>tone(t,.14,170,120,.14,'square'),wave:t=>{[0,.36].forEach(d=>tone(t+d,.3,330,331,.11,'sawtooth'));noise(t,.6,300,120,.1)},boss:t=>{for(let i=0;i<3;i++){tone(t+i*.55,.42,196,185,.16,'sawtooth');tone(t+i*.55,.42,98,92,.2,'square')}},hurt:t=>{tone(t,.3,440,300,.17,'square');tone(t+.18,.3,440,300,.14,'square');noise(t,.5,700,80,.4)},
+  win:t=>[0,.14,.28,.5].forEach((d,i)=>tone(t+d,.5,[392,494,587,784][i],[392,494,587,784][i],.14,'triangle')),lose:t=>[0,.3,.6].forEach((d,i)=>tone(t+d,.6,[220,185,147][i],[218,180,110][i],.18,'sawtooth'))};
+ const gap={gun:.055,dro:.08,pop:.06,boom:.07,arc:.09,flm:.14,las:.11};
+ return{init,play(n){if(!c||!on||document.hidden)return;const t=c.currentTime;if(t-(last[n]||-9)<(gap[n]||.03))return;last[n]=t;S[n](t+.001)},
+  toggle(){init();on=!on;if(out)out.gain.setTargetAtTime(on?.7:0,c.currentTime,.03);return on},get on(){return on},
+  music(heat){if(!c||!on||document.hidden||c.state!=='running')return;if(nextT<c.currentTime-.5)nextT=c.currentTime+.05;const L=60/104/4;while(nextT<c.currentTime+.18){const s=step%16,bar=(step/16|0)%8,root=[41.2,41.2,49,36.7,41.2,41.2,55,49][bar],t=nextT;
+   if([0,3,6,8,11,14].includes(s))tone(t,.17,root*(s===6||s===14?2:1),root,.42,'triangle',mus);if(s===0)for(const k of[4,4.757,5.993])tone(t,L*15,root*k,root*k,.035,'sawtooth',mus,.5);
+   if(heat>.1&&s%4===0){tone(t,.16,130,42,.6*heat,'sine',mus)}if(heat>.35&&s%2===0)noise(t,.03,8000,6000,.12*heat,'highpass',1,mus);if(heat>.35&&s%8===4)noise(t,.13,1900,900,.3*heat,'bandpass',.8,mus);if(heat>.8&&s%4===2)tone(t,.1,root*8,root*8,.07,'square',mus);step++;nextT+=L}}}})();
